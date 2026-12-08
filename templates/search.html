@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Search results{% if q %} for “{{ q }}”{% endif %}</h1><p>Global search across cattle, health records, buyers and workers (limited to what your role may see).</p></div></div>
+<form class="filters" method="get" action="{{ url_for('global_search') }}"><input type="search" name="q" placeholder="Search…" value="{{ q }}" style="flex:1;min-width:260px"><button class="btn" type="submit">Search</button></form>
+{% if q %}
+  {% if results.cattle %}<div class="card" style="margin-bottom:14px"><h3>🐄 Cattle</h3>{% for r in results.cattle %}<div class="feed-item"><div><a href="{{ url_for('cattle_detail', cattle_id=r.id) }}"><strong>{{ r.tag_id }} — {{ r.name }}</strong></a><br><small>{{ r.breed }} · {{ r.status }} · {{ r.health_status }}</small></div></div>{% endfor %}</div>{% endif %}
+  {% if results.health %}<div class="card" style="margin-bottom:14px"><h3>💉 Health records</h3>{% for r in results.health %}<div class="feed-item"><div><strong>{{ r.title }}</strong> — {{ r.tag_id }}<br><small>{{ r.record_date }} · {{ r.record_type }}</small></div></div>{% endfor %}</div>{% endif %}
+  {% if results.buyers %}<div class="card" style="margin-bottom:14px"><h3>🤝 Buyers</h3>{% for r in results.buyers %}<div class="feed-item"><div><strong>{{ r.name }}</strong><br><small>{{ r.contact_person or '' }} · {{ r.phone or '' }}</small></div></div>{% endfor %}</div>{% endif %}
+  {% if results.workers %}<div class="card" style="margin-bottom:14px"><h3>👷 Workers</h3>{% for r in results.workers %}<div class="feed-item"><div><strong>{{ r.name }}</strong> — {{ r.role_title }}<br><small>{{ r.shift }} shift · {{ r.status }}</small></div></div>{% endfor %}</div>{% endif %}
+  {% if not results.cattle and not results.health and not results.buyers and not results.workers %}<div class="card empty">No results for “{{ q }}”.</div>{% endif %}
+{% else %}<div class="card empty">Type a search term above — try “Gulabo”, “FMD” or “Hassan”.</div>{% endif %}
+{% endblock %}

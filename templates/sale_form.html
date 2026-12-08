@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Record sale{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Record a milk sale</h1><p>Total is calculated automatically: litres × price per litre.</p></div></div>
+<div class="card form-card">
+{% if buyers %}
+<form method="post" action="{{ url_for('sale_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <div class="field"><label for="buyer_id">Buyer *</label><select id="buyer_id" name="buyer_id" required>{% for b in buyers %}<option value="{{ b.id }}">{{ b.name }} — {{ b.contact_person or '' }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="sale_date">Sale date *</label><input id="sale_date" type="date" name="sale_date" required value="{{ today }}"></div>
+    <div class="field"><label for="litres">Litres *</label><input id="litres" type="number" name="litres" step="0.1" min="0.1" max="10000" required placeholder="85"></div>
+    <div class="field"><label for="price_per_litre">Price per litre (Rs) *</label><input id="price_per_litre" type="number" name="price_per_litre" step="0.01" min="0.01" required value="{{ default_price }}"></div>
+  </div>
+  <div class="field"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="2" maxlength="500"></textarea></div>
+  <button class="btn" type="submit">Save sale</button>
+  <a class="btn ghost" href="{{ url_for('sales_list') }}">Cancel</a>
+</form>
+{% else %}<p class="empty">Add a buyer first, then record a sale.</p>{% endif %}
+</div>
+{% endblock %}

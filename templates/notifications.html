@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p>{{ rows|length }} notifications</p></div>
+<form method="post" action="{{ url_for('notifications_read_all') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn secondary" type="submit">Mark all as read</button></form></div>
+<div class="card">
+{% if rows %}{% for n in rows %}
+<div class="feed-item" style="{% if not n.is_read %}background:rgba(185,138,47,.07);border-radius:8px;padding:10px{% endif %}">
+  <span>{% if n.is_read %}○{% else %}●{% endif %}</span>
+  <div style="flex:1"><strong>{{ n.title }}</strong><br>{{ n.message }}<br><small>{{ n.created_at }}</small></div>
+  {% if n.link %}<a href="{{ n.link }}">Open →</a>{% endif %}
+  {% if not n.is_read %}<form method="post" action="{{ url_for('notification_read', notif_id=n.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small ghost" type="submit">Mark read</button></form>{% endif %}
+</div>
+{% endfor %}{% else %}<p class="empty">No notifications yet.</p>{% endif %}
+</div>
+{% endblock %}

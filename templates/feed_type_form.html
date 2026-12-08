@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit feed' if feed else 'Add feed type' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit ' + feed.name if feed else 'Add a feed type' }}</h1></div></div>
+<div class="card form-card">
+<form method="post" action="{{ url_for('feed_type_edit', feed_id=feed.id) if feed else url_for('feed_type_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <div class="field"><label for="name">Feed name *</label><input id="name" type="text" name="name" required maxlength="80" value="{{ feed.name if feed }}"></div>
+    <div class="field"><label for="category">Category</label><select id="category" name="category">{% for c in ['Concentrate','Fodder','Silage','Supplement'] %}<option {% if feed and feed.category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="stock_kg">Stock (kg) *</label><input id="stock_kg" type="number" name="stock_kg" step="0.1" min="0" required value="{{ feed.stock_kg if feed is not none }}"></div>
+    <div class="field"><label for="reorder_level_kg">Reorder level (kg) *</label><input id="reorder_level_kg" type="number" name="reorder_level_kg" step="0.1" min="0" required value="{{ feed.reorder_level_kg if feed is not none }}"></div>
+    <div class="field"><label for="cost_per_unit">Cost per unit (Rs) *</label><input id="cost_per_unit" type="number" name="cost_per_unit" step="0.01" min="0" required value="{{ feed.cost_per_unit if feed is not none }}"></div>
+    <div class="field"><label for="supplier">Supplier</label><input id="supplier" type="text" name="supplier" maxlength="100" value="{{ feed.supplier if feed }}"></div>
+  </div>
+  <button class="btn" type="submit">{{ 'Save changes' if feed else 'Add feed type' }}</button>
+  <a class="btn ghost" href="{{ url_for('feed_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

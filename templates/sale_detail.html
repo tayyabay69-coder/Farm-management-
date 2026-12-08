@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sale #{{ sale.id }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Sale #{{ sale.id }} — {{ sale.buyer_name }}</h1><p>{{ sale.sale_date }} · {{ sale.litres }} L @ Rs {{ "%.0f"|format(sale.price_per_litre) }} / L</p></div>
+{% if user.role in ['super_admin','admin','farm_manager'] %}
+<form method="post" action="{{ url_for('sale_delete', sale_id=sale.id) }}" onsubmit="return confirm('Delete this sale and its payments?')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn danger" type="submit">Delete sale</button></form>
+{% endif %}</div>
+<div class="grid grid-3" style="margin-bottom:16px">
+  <div class="card stat"><div class="label">Total</div><div class="num">Rs {{ "%.0f"|format(sale.total_amount) }}</div></div>
+  <div class="card stat"><div class="label">Paid</div><div class="num">Rs {{ "%.0f"|format(paid) }}</div></div>
+  <div class="card stat"><div class="label">Still due</div><div class="num">Rs {{ "%.0f"|format(due) }}</div><div class="sub"><span class="pill {% if sale.payment_status=='Paid' %}green{% elif sale.payment_status=='Partial' %}amber{% else %}red{% endif %}">{{ sale.payment_status }}</span></div></div>
+</div>
+<div class="grid grid-2">
+  <div class="card"><h2>Payments</h2>
+    {% if payments %}<table><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Received by</th></tr>
+    {% for p in payments %}<tr><td>{{ p.payment_date }}</td><td>Rs {{ "%.0f"|format(p.amount) }}</td><td>{{ p.method }}</td><td>{{ p.reference or '—' }}</td><td>{{ p.received_by_name or '—' }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="empty">No payments recorded yet.</p>{% endif %}
+  </div>
+  {% if user.role in ['super_admin','admin','farm_manager'] and due > 0 %}
+  <div class="card"><h2>Record a payment</h2>
+    <form method="post" action="{{ url_for('sale_payment', sale_id=sale.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="amount">Amount (Rs) * — max Rs {{ "%.0f"|format(due) }}</label><input id="amount" type="number" name="amount" step="0.01" min="0.01" max="{{ due }}" required></div>
+      <div class="form-grid">
+        <div class="field"><label for="payment_date">Payment date *</label><input id="payment_date" type="date" name="payment_date" required value="{{ today }}"></div>
+        <div class="field"><label for="method">Method</label><select id="method" name="method"><option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option><option>Cheque</option></select></div>
+      </div>
+      <div class="field"><label for="reference">Reference</label><input id="reference" type="text" name="reference" maxlength="80"></div>
+      <button class="btn" type="submit">Record payment</button>
+    </form>
+  </div>
+  {% elif due <= 0 %}
+  <div class="card"><h2>Settled</h2><p>This sale is fully paid. ✅</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New health record{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>New health record</h1><p>Checkup, vaccination, treatment or deworming.</p></div></div>
+<div class="card form-card">
+<form method="post" action="{{ url_for('health_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <div class="field"><label for="cattle_id">Animal *</label><select id="cattle_id" name="cattle_id" required>{% for a in animals %}<option value="{{ a.id }}">{{ a.tag_id }} — {{ a.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="record_type">Record type *</label><select id="record_type" name="record_type">{% for t in ['Checkup','Vaccination','Treatment','Deworming','Other'] %}<option>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="title">Title *</label><input id="title" type="text" name="title" required maxlength="120" placeholder="e.g. FMD Vaccination"></div>
+    <div class="field"><label for="vet_name">Vet / treated by</label><input id="vet_name" type="text" name="vet_name" maxlength="80" value="{{ user.name }}"></div>
+    <div class="field"><label for="record_date">Date *</label><input id="record_date" type="date" name="record_date" required value="{{ today }}"></div>
+    <div class="field"><label for="next_due_date">Next due date</label><input id="next_due_date" type="date" name="next_due_date"></div>
+    <div class="field"><label for="cost">Cost (Rs)</label><input id="cost" type="number" name="cost" step="0.01" min="0" value="0"></div>
+  </div>
+  <div class="field"><label for="details">Details</label><textarea id="details" name="details" rows="3" maxlength="1000"></textarea></div>
+  <button class="btn" type="submit">Save health record</button>
+  <a class="btn ghost" href="{{ url_for('health_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

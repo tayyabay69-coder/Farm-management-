@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Workers{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Workers</h1><p>{{ total }} workers</p></div>
+{% if user.role in ['super_admin','admin','farm_manager'] %}<a class="btn" href="{{ url_for('worker_new') }}">+ Add worker</a>{% endif %}</div>
+<form class="filters" method="get"><input type="search" name="q" placeholder="Search name or role…" value="{{ q }}"><button class="btn secondary" type="submit">Search</button></form>
+{% if rows %}
+<div class="table-wrap"><table>
+<tr><th><a href="?q={{ q }}&sort=name&dir={{ 'asc' if sort!='name' or direction=='desc' else 'desc' }}">Name ↕</a></th><th>Role</th><th>Phone</th><th>Duty</th><th>Shift</th><th><a href="?q={{ q }}&sort=salary&dir={{ 'asc' if sort!='salary' or direction=='desc' else 'desc' }}">Salary ↕</a></th><th>Hired</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.role_title }}</td><td>{{ r.phone or '—' }}</td><td>{{ r.duty or '—' }}</td><td>{{ r.shift }}</td><td>Rs {{ "%.0f"|format(r.salary) }}</td><td>{{ r.hire_date or '—' }}</td><td><span class="pill {% if r.status=='Active' %}green{% elif r.status=='On Leave' %}amber{% else %}grey{% endif %}">{{ r.status }}</span></td>
+<td>{% if user.role in ['super_admin','admin','farm_manager'] %}<a href="{{ url_for('worker_edit', worker_id=r.id) }}">Edit</a> · <form method="post" action="{{ url_for('worker_delete', worker_id=r.id) }}" style="display:inline" onsubmit="return confirm('Remove this worker?')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small danger" type="submit">Delete</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div>
+<div class="pagination">{% if page > 1 %}<a href="?q={{ q }}&sort={{ sort }}&dir={{ direction }}&page={{ page-1 }}">← Prev</a>{% endif %}<span class="current">Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a href="?q={{ q }}&sort={{ sort }}&dir={{ direction }}&page={{ page+1 }}">Next →</a>{% endif %}</div>
+{% else %}<div class="card empty">No workers match.</div>{% endif %}
+{% endblock %}

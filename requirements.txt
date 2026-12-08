@@ -1,0 +1,8 @@
+# Usman Dairy Farm — runtime dependencies.
+# Derived from the imports in app.py / seed.py (everything else is stdlib).
+# Flask brings Werkzeug, Jinja2, click, blinker, itsdangerous, MarkupSafe.
+# Versions are intentionally unpinned: no venv exists in this repo and
+# Flask is not installed on the build VM, so no version could be verified
+# against a running install. Pin only after a verified `pip freeze`.
+flask
+gunicorn

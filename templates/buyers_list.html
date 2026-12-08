@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Buyers{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Buyers</h1><p>{{ total }} buyers · totals include all sales, dues are unpaid balances</p></div>
+{% if user.role in ['super_admin','admin','farm_manager'] %}<a class="btn" href="{{ url_for('buyer_new') }}">+ Add buyer</a>{% endif %}</div>
+<form class="filters" method="get"><input type="search" name="q" placeholder="Search buyer or contact…" value="{{ q }}"><button class="btn secondary" type="submit">Search</button></form>
+{% if rows %}
+<div class="table-wrap"><table>
+<tr><th><a href="?q={{ q }}&sort=name&dir={{ 'asc' if sort!='name' or direction=='desc' else 'desc' }}">Buyer ↕</a></th><th>Contact person</th><th>Phone</th><th>Email</th><th>Address</th><th>Total bought</th><th>Due</th></tr>
+{% for r in rows %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.contact_person or '—' }}</td><td>{{ r.phone or '—' }}</td><td>{{ r.email or '—' }}</td><td>{{ r.address or '—' }}</td><td>Rs {{ "%.0f"|format(r.total_bought) }}</td><td>{% if r.due > 0 %}<span class="pill red">Rs {{ "%.0f"|format(r.due) }} due</span>{% else %}<span class="pill green">Settled</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+<div class="pagination">{% if page > 1 %}<a href="?q={{ q }}&sort={{ sort }}&dir={{ direction }}&page={{ page-1 }}">← Prev</a>{% endif %}<span class="current">Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a href="?q={{ q }}&sort={{ sort }}&dir={{ direction }}&page={{ page+1 }}">Next →</a>{% endif %}</div>
+{% else %}<div class="card empty">No buyers found.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+# Python bytecode / caches
+__pycache__/
+*.pyc
+
+# SQLite database — recreated by `python3 seed.py`, never committed
+*.db
+
+# Local virtualenv
+venv/
+
+# Auto-generated session secret key (the app regenerates it on first start)
+instance/
+
+# Vendored wheelhouse for offline Docker builds (built by
+# `python3 -m pip wheel -w vendor -r requirements.txt`);
+# never committed — see the Dockerfile.
+vendor/
+
+# Smoke-test output (curl -o smoke.html / build-and-smoke.sh)
+# — build artifact, never committed.
+smoke-*.html
+smoke.html

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Users &amp; Roles{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Users &amp; Roles</h1><p>{{ rows|length }} users · roles are enforced on the backend, not just in the menu</p></div>
+<a class="btn" href="{{ url_for('user_new') }}">+ Add user</a></div>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Last login</th><th>Joined</th><th></th></tr>
+{% for r in rows %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.email }}</td><td><span class="pill {% if r.role=='super_admin' %}red{% elif r.role=='buyer' %}amber{% else %}green{% endif %}">{{ role_labels[r.role] }}</span></td><td>{{ r.phone or '—' }}</td><td>{{ r.last_login or 'never' }}</td><td>{{ r.created_at }}</td>
+<td>{% if r.id != user.id and r.role != 'super_admin' %}<form method="post" action="{{ url_for('user_delete', user_id=r.id) }}" onsubmit="return confirm('Delete user {{ r.email }}?')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small danger" type="submit">Delete</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

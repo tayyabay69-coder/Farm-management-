@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Milk Sales{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Milk Sales &amp; Dues</h1><p>{{ total }} sales · Total sold Rs {{ "%.0f"|format(total_sold) }} · Outstanding dues Rs {{ "%.0f"|format(total_dues) }}</p></div>
+{% if user.role in ['super_admin','admin','farm_manager'] %}<a class="btn" href="{{ url_for('sale_new') }}">+ Record sale</a>{% endif %}</div>
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="Search buyer…" value="{{ q }}">
+  <select name="status"><option value="">All statuses</option>{% for s in ['Paid','Partial','Unpaid'] %}<option {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn secondary" type="submit">Filter</button>
+</form>
+{% if rows %}
+<div class="table-wrap"><table>
+<tr><th><a href="?q={{ q }}&sort=sale_date&dir={{ 'asc' if sort!='sale_date' or direction=='desc' else 'desc' }}">Date ↕</a></th><th>Buyer</th><th>Litres</th><th>Price / L</th><th><a href="?q={{ q }}&sort=total_amount&dir={{ 'asc' if sort!='total_amount' or direction=='desc' else 'desc' }}">Total ↕</a></th><th>Paid</th><th>Due</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.sale_date }}</td><td><strong>{{ r.buyer_name }}</strong></td><td>{{ r.litres }} L</td><td>Rs {{ "%.0f"|format(r.price_per_litre) }}</td><td><strong>Rs {{ "%.0f"|format(r.total_amount) }}</strong></td><td>Rs {{ "%.0f"|format(r.paid) }}</td><td>Rs {{ "%.0f"|format(r.total_amount - r.paid) }}</td><td><span class="pill {% if r.payment_status=='Paid' %}green{% elif r.payment_status=='Partial' %}amber{% else %}red{% endif %}">{{ r.payment_status }}</span></td><td><a href="{{ url_for('sale_detail', sale_id=r.id) }}">View →</a></td></tr>{% endfor %}
+</table></div>
+<div class="pagination">{% if page > 1 %}<a href="?q={{ q }}&status={{ status }}&sort={{ sort }}&dir={{ direction }}&page={{ page-1 }}">← Prev</a>{% endif %}<span class="current">Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a href="?q={{ q }}&status={{ status }}&sort={{ sort }}&dir={{ direction }}&page={{ page+1 }}">Next →</a>{% endif %}</div>
+{% else %}<div class="card empty">No sales match.</div>{% endif %}
+{% endblock %}

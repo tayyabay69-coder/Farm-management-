@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Health &amp; Vaccination{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Health &amp; Vaccination</h1><p>{{ total }} records</p></div>
+{% if user.role in ['super_admin','admin','farm_manager','veterinarian'] %}<a class="btn" href="{{ url_for('health_new') }}">+ New health record</a>{% endif %}</div>
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="Search tag, title, vet…" value="{{ q }}">
+  <select name="type"><option value="">All types</option>{% for t in ['Checkup','Vaccination','Treatment','Deworming','Other'] %}<option {% if rtype==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  <button class="btn secondary" type="submit">Filter</button>
+</form>
+{% if rows %}
+<div class="table-wrap"><table>
+<tr><th><a href="?q={{ q }}&sort=record_date&dir={{ 'asc' if sort!='record_date' or direction=='desc' else 'desc' }}">Date ↕</a></th><th>Animal</th><th>Type</th><th>Title</th><th>Vet</th><th>Next due</th><th>Cost</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.record_date }}</td><td><strong>{{ r.tag_id }}</strong> {{ r.name }}</td><td><span class="pill {% if r.record_type=='Vaccination' %}green{% elif r.record_type=='Treatment' %}red{% else %}grey{% endif %}">{{ r.record_type }}</span></td><td>{{ r.title }}{% if r.details %}<br><small style="color:var(--muted)">{{ r.details }}</small>{% endif %}</td><td>{{ r.vet_name or '—' }}</td><td>{{ r.next_due_date or '—' }}</td><td>Rs {{ "%.0f"|format(r.cost) }}</td>
+<td>{% if user.role in ['super_admin','admin','farm_manager','veterinarian'] %}<form method="post" action="{{ url_for('health_delete', record_id=r.id) }}" onsubmit="return confirm('Delete this health record?')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small danger" type="submit">Delete</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div>
+<div class="pagination">{% if page > 1 %}<a href="?q={{ q }}&type={{ rtype }}&sort={{ sort }}&dir={{ direction }}&page={{ page-1 }}">← Prev</a>{% endif %}<span class="current">Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a href="?q={{ q }}&type={{ rtype }}&sort={{ sort }}&dir={{ direction }}&page={{ page+1 }}">Next →</a>{% endif %}</div>
+{% else %}<div class="card empty">No health records match.</div>{% endif %}
+{% endblock %}

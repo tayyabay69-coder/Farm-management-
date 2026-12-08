@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Add user{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Add a user</h1><p>Passwords are hashed with Werkzeug before storage — never stored in plain text.</p></div></div>
+<div class="card form-card">
+<form method="post" action="{{ url_for('user_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <div class="field"><label for="name">Full name *</label><input id="name" type="text" name="name" required maxlength="80"></div>
+    <div class="field"><label for="email">Email *</label><input id="email" type="email" name="email" required maxlength="100"></div>
+    <div class="field"><label for="role">Role *</label><select id="role" name="role">{% for r in roles %}<option value="{{ r }}">{{ role_labels[r] }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" name="phone" maxlength="20"></div>
+    <div class="field"><label for="password">Password * (6+ characters)</label><input id="password" type="password" name="password" required minlength="6"></div>
+  </div>
+  <button class="btn" type="submit">Create user</button>
+  <a class="btn ghost" href="{{ url_for('users_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}New breeding record{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>New breeding record</h1><p>Insemination, pregnancy check, heat or calving.</p></div></div>
+<div class="card form-card">
+<form method="post" action="{{ url_for('breeding_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <div class="field"><label for="cattle_id">Cow *</label><select id="cattle_id" name="cattle_id" required>{% for a in animals %}<option value="{{ a.id }}">{{ a.tag_id }} — {{ a.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="event_type">Event type *</label><select id="event_type" name="event_type"><option>Insemination</option><option>Pregnancy Check</option><option>Calving</option><option>Heat Observed</option></select></div>
+    <div class="field"><label for="event_date">Event date *</label><input id="event_date" type="date" name="event_date" required value="{{ today }}"></div>
+    <div class="field"><label for="sire_info">Sire info</label><input id="sire_info" type="text" name="sire_info" maxlength="120" placeholder="e.g. Sahiwal Bull SB-07 (AI)"></div>
+    <div class="field"><label for="expected_calving_date">Expected calving date</label><input id="expected_calving_date" type="date" name="expected_calving_date"></div>
+    <div class="field"><label for="calf_tag_id">Calf tag ID</label><input id="calf_tag_id" type="text" name="calf_tag_id" maxlength="20"></div>
+    <div class="field"><label for="calf_gender">Calf gender</label><select id="calf_gender" name="calf_gender"><option value="">—</option><option>Female</option><option>Male</option></select></div>
+    <div class="field"><label for="outcome">Outcome</label><input id="outcome" type="text" name="outcome" maxlength="200" placeholder="e.g. Confirmed pregnant"></div>
+  </div>
+  <div class="field"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="2" maxlength="500"></textarea></div>
+  <button class="btn" type="submit">Save breeding record</button>
+  <a class="btn ghost" href="{{ url_for('breeding_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

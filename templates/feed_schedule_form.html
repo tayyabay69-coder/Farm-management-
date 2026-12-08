@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New feeding schedule{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>New feeding schedule</h1><p>Daily rations per animal (or leave the animal blank for the whole herd).</p></div></div>
+<div class="card form-card">
+<form method="post" action="{{ url_for('feed_schedule_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <div class="field"><label for="cattle_id">Animal</label><select id="cattle_id" name="cattle_id"><option value="">Whole herd</option>{% for a in animals %}<option value="{{ a.id }}">{{ a.tag_id }} — {{ a.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="feed_type_id">Feed *</label><select id="feed_type_id" name="feed_type_id" required>{% for f in feeds %}<option value="{{ f.id }}">{{ f.name }} ({{ "%.0f"|format(f.stock_kg) }} kg in stock)</option>{% endfor %}</select></div>
+    <div class="field"><label for="quantity_kg">Quantity (kg) *</label><input id="quantity_kg" type="number" name="quantity_kg" step="0.1" min="0.1" max="100" required></div>
+    <div class="field"><label for="feeding_time">Feeding time</label><select id="feeding_time" name="feeding_time"><option>Morning</option><option>Evening</option><option>Both</option></select></div>
+    <div class="field"><label for="frequency">Frequency</label><select id="frequency" name="frequency"><option>Daily</option><option>Twice daily</option><option>Weekly</option></select></div>
+    <div class="field"><label for="start_date">Start date *</label><input id="start_date" type="date" name="start_date" required value="{{ today }}"></div>
+    <div class="field"><label for="end_date">End date (optional)</label><input id="end_date" type="date" name="end_date"></div>
+  </div>
+  <div class="field"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="2" maxlength="500"></textarea></div>
+  <button class="btn" type="submit">Save schedule</button>
+  <a class="btn ghost" href="{{ url_for('feed_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

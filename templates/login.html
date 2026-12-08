@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block public %}
+<div class="login-wrap">
+  <div class="login-card">
+    <div style="font-size:44px">🐄</div>
+    <h1>{{ farm_name }}</h1>
+    <p style="color:var(--muted);margin:0">Dairy Farm Management System</p>
+    <form method="post" action="{{ url_for('login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" required autofocus placeholder="you@dairyfarm.local"></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required placeholder="••••••••"></div>
+      <button class="btn" type="submit" style="width:100%">Log in</button>
+    </form>
+    <p style="margin-top:14px"><a href="{{ url_for('index') }}">← Back to home</a></p>
+  </div>
+</div>
+{% endblock %}

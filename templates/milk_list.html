@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Milk Production{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Milk Production</h1><p>{{ total }} records · {{ "%.1f"|format(total_litres) }} litres recorded in total</p></div>
+{% if user.role in ['super_admin','admin','farm_manager','worker'] %}<a class="btn" href="{{ url_for('milk_new') }}">+ Record milk</a>{% endif %}</div>
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="Search tag or name…" value="{{ q }}">
+  <label>From <input type="date" name="from" value="{{ date_from }}"></label>
+  <label>To <input type="date" name="to" value="{{ date_to }}"></label>
+  <button class="btn secondary" type="submit">Filter</button>
+  <a class="btn ghost" href="{{ url_for('milk_list') }}">Clear</a>
+</form>
+{% if rows %}
+<div class="table-wrap"><table>
+<tr><th><a href="?q={{ q }}&sort=record_date&dir={{ 'asc' if sort!='record_date' or direction=='desc' else 'desc' }}">Date ↕</a></th><th>Animal</th><th>Morning</th><th>Evening</th><th><a href="?q={{ q }}&sort=total_litres&dir={{ 'asc' if sort!='total_litres' or direction=='desc' else 'desc' }}">Total ↕</a></th><th>Notes</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.record_date }}</td><td><strong>{{ r.tag_id }}</strong> {{ r.name }}</td><td>{{ r.morning_litres }} L</td><td>{{ r.evening_litres }} L</td><td><strong>{{ r.total_litres }} L</strong></td><td>{{ r.notes or '—' }}</td>
+<td>{% if user.role in ['super_admin','admin','farm_manager','worker'] %}<form method="post" action="{{ url_for('milk_delete', record_id=r.id) }}" onsubmit="return confirm('Delete this milk record?')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small danger" type="submit">Delete</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div>
+<div class="pagination">{% if page > 1 %}<a href="?q={{ q }}&from={{ date_from }}&to={{ date_to }}&sort={{ sort }}&dir={{ direction }}&page={{ page-1 }}">← Prev</a>{% endif %}<span class="current">Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a href="?q={{ q }}&from={{ date_from }}&to={{ date_to }}&sort={{ sort }}&dir={{ direction }}&page={{ page+1 }}">Next →</a>{% endif %}</div>
+{% else %}<div class="card empty">No milk records match. <a href="{{ url_for('milk_list') }}">Show all</a></div>{% endif %}
+{% endblock %}

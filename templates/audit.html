@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Audit Log</h1><p>{{ total }} entries · every login, creation, change, deletion and export is recorded</p></div></div>
+<form class="filters" method="get"><input type="search" name="q" placeholder="Search action, user, details…" value="{{ q }}"><button class="btn secondary" type="submit">Search</button></form>
+{% if rows %}
+<div class="table-wrap"><table>
+<tr><th><a href="?q={{ q }}&sort=created_at&dir={{ 'asc' if sort!='created_at' or direction=='desc' else 'desc' }}">When ↕</a></th><th>Who</th><th><a href="?q={{ q }}&sort=action&dir={{ 'asc' if sort!='action' or direction=='desc' else 'desc' }}">Action ↕</a></th><th>Entity</th><th>Details</th><th>IP</th></tr>
+{% for r in rows %}<tr><td>{{ r.created_at }}</td><td>{{ r.user_email or '—' }}</td><td><span class="pill">{{ r.action }}</span></td><td>{{ r.entity or '—' }}{% if r.entity_id %} #{{ r.entity_id }}{% endif %}</td><td>{{ r.details or '—' }}</td><td>{{ r.ip_address or '—' }}</td></tr>{% endfor %}
+</table></div>
+<div class="pagination">{% if page > 1 %}<a href="?q={{ q }}&sort={{ sort }}&dir={{ direction }}&page={{ page-1 }}">← Prev</a>{% endif %}<span class="current">Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a href="?q={{ q }}&sort={{ sort }}&dir={{ direction }}&page={{ page+1 }}">Next →</a>{% endif %}</div>
+{% else %}<div class="card empty">No audit entries match.</div>{% endif %}
+{% endblock %}

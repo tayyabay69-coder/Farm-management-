@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block public %}
+<div class="hero">
+  <div style="font-size:52px">🐄</div>
+  <h1>{{ farm_name }}</h1>
+  <p>A complete dairy farm management system — cattle, milk, feed, health, breeding, sales and workers, all in one place.</p>
+  <div class="cta-row">
+    <a class="btn" href="{{ url_for('login') }}">Log in to your dashboard →</a>
+    <a class="btn secondary" href="{{ url_for('login') }}">View demo logins</a>
+  </div>
+  <p style="margin-top:28px;font-size:14px">Today's milk: <strong>{{ "%.1f"|format(stats.milk_today) }} litres</strong> · Herd: <strong>{{ stats.cattle }} animals</strong> · Buyers: <strong>{{ stats.buyers }}</strong></p>
+</div>
+<div class="feature-row">
+  <div class="card"><h3>🥛 Milk Production</h3><p>Daily yields per animal, totals and trends — recorded morning and evening, analysed automatically.</p></div>
+  <div class="card"><h3>💉 Health &amp; Vaccination</h3><p>Checkups, vaccinations and treatments with due dates, so no booster is ever missed.</p></div>
+  <div class="card"><h3>💰 Sales &amp; Dues</h3><p>Buyer profiles, milk sales, payments and outstanding dues — every rupee accounted for.</p></div>
+  <div class="card"><h3>🐮 Breeding &amp; Calving</h3><p>Insemination dates, expected calving and calves born, tracked per animal.</p></div>
+  <div class="card"><h3>🌾 Feed &amp; Inventory</h3><p>Feed types, stock levels, reorder alerts and daily rations per animal.</p></div>
+  <div class="card"><h3>👷 Workers &amp; Roles</h3><p>Six roles with backend-enforced permissions, an audit log and a notification centre.</p></div>
+</div>
+{% endblock %}

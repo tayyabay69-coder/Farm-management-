@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ animal.tag_id }} — {{ animal.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ animal.tag_id }} — {{ animal.name }}</h1><p>{{ animal.breed }} · {{ animal.gender }} · {{ animal.age_years }} years old</p></div>
+<div>
+{% if user.role in ['super_admin','admin','farm_manager'] %}<a class="btn" href="{{ url_for('cattle_edit', cattle_id=animal.id) }}">Edit</a>{% endif %}
+{% if user.role in ['super_admin','admin','farm_manager'] %}
+<form method="post" action="{{ url_for('cattle_delete', cattle_id=animal.id) }}" style="display:inline" onsubmit="return confirm('Delete {{ animal.tag_id }} and all its records? This cannot be undone.')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn danger" type="submit">Delete</button></form>
+{% endif %}</div></div>
+<div class="grid grid-2" style="margin-bottom:16px">
+  <div class="card">
+    {% if animal.photo %}<img src="{{ url_for('static', filename='uploads/' + animal.photo) }}" alt="{{ animal.name }}" style="max-width:100%;border-radius:10px;margin-bottom:12px">{% endif %}
+    <dl class="kv">
+      <dt>Status</dt><dd><span class="pill {% if animal.status=='milking' %}green{% elif animal.status=='sick' %}red{% else %}amber{% endif %}">{{ animal.status }}</span></dd>
+      <dt>Health</dt><dd>{{ animal.health_status }}</dd>
+      <dt>Birth date</dt><dd>{{ animal.birth_date or '—' }}</dd>
+      <dt>Registered</dt><dd>{{ animal.created_at }}</dd>
+      <dt>Notes</dt><dd>{{ animal.notes or '—' }}</dd>
+    </dl>
+  </div>
+  <div class="card"><h2>Milk — average {{ "%.1f"|format(avg) }} L / day</h2>
+    {% if milk %}<table><tr><th>Date</th><th>Morning</th><th>Evening</th><th>Total</th></tr>
+    {% for m in milk %}<tr><td>{{ m.record_date }}</td><td>{{ m.morning_litres }} L</td><td>{{ m.evening_litres }} L</td><td><strong>{{ m.total_litres }} L</strong></td></tr>{% endfor %}</table>
+    {% else %}<p class="empty">No milk records for this animal yet.</p>{% endif %}
+  </div>
+</div>
+<div class="grid grid-3">
+  <div class="card"><h3>💉 Health records</h3>{% if health %}{% for h in health %}<div class="feed-item"><div><strong>{{ h.title }}</strong> <span class="pill">{{ h.record_type }}</span><br><small>{{ h.record_date }} · {{ h.vet_name or '' }}{% if h.next_due_date %} · next due {{ h.next_due_date }}{% endif %}</small></div></div>{% endfor %}{% else %}<p class="empty">None recorded.</p>{% endif %}</div>
+  <div class="card"><h3>🐮 Breeding records</h3>{% if breeding %}{% for b in breeding %}<div class="feed-item"><div><strong>{{ b.event_type }}</strong><br><small>{{ b.event_date }}{% if b.expected_calving_date %} · calving {{ b.expected_calving_date }}{% endif %}{% if b.outcome %} · {{ b.outcome }}{% endif %}</small></div></div>{% endfor %}{% else %}<p class="empty">None recorded.</p>{% endif %}</div>
+  <div class="card"><h3>🌾 Feeding schedule</h3>{% if feeding %}{% for f in feeding %}<div class="feed-item"><div><strong>{{ f.feed_name }}</strong> — {{ f.quantity_kg }} kg<br><small>{{ f.feeding_time }} · {{ f.frequency }} · from {{ f.start_date }}</small></div></div>{% endfor %}{% else %}<p class="empty">No feeding schedule.</p>{% endif %}</div>
+</div>
+{% endblock %}

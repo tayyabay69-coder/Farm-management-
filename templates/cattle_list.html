@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Cattle Registry{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Cattle Registry</h1><p>{{ total }} animals · sorted by {{ sort }} ({{ direction }})</p></div>
+{% if user.role in ['super_admin','admin','farm_manager'] %}<a class="btn" href="{{ url_for('cattle_new') }}">+ Register animal</a>{% endif %}</div>
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="Search tag, name, breed…" value="{{ q }}">
+  <select name="status"><option value="">All statuses</option>{% for s in ['milking','dry','calf','sick','sold','deceased'] %}<option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="breed"><option value="">All breeds</option>{% for b in breeds %}<option value="{{ b.breed }}" {% if breed==b.breed %}selected{% endif %}>{{ b.breed }}</option>{% endfor %}</select>
+  <button class="btn secondary" type="submit">Filter</button>
+  <a class="btn ghost" href="{{ url_for('cattle_list') }}">Clear</a>
+</form>
+{% if rows %}
+<div class="table-wrap"><table>
+<tr><th><a href="?q={{ q }}&status={{ status }}&breed={{ breed }}&sort=tag_id&dir={{ 'asc' if sort!='tag_id' or direction=='desc' else 'desc' }}">Tag ↕</a></th><th>Animal</th><th><a href="?q={{ q }}&sort=breed&dir={{ 'asc' if sort!='breed' or direction=='desc' else 'desc' }}">Breed ↕</a></th><th>Gender</th><th><a href="?q={{ q }}&sort=age_years&dir={{ 'asc' if sort!='age_years' or direction=='desc' else 'desc' }}">Age ↕</a></th><th>Status</th><th>Health</th><th></th></tr>
+{% for r in rows %}<tr>
+  <td><strong>{{ r.tag_id }}</strong></td>
+  <td>{{ r.name }}</td><td>{{ r.breed }}</td><td>{{ r.gender }}</td><td>{{ r.age_years }} yrs</td>
+  <td><span class="pill {% if r.status=='milking' %}green{% elif r.status=='sick' %}red{% elif r.status=='calf' %}amber{% else %}grey{% endif %}">{{ r.status }}</span></td>
+  <td><span class="pill {% if r.health_status=='Healthy' %}green{% elif r.health_status=='Critical' %}red{% else %}amber{% endif %}">{{ r.health_status }}</span></td>
+  <td><a href="{{ url_for('cattle_detail', cattle_id=r.id) }}">View →</a></td>
+</tr>{% endfor %}</table></div>
+<div class="pagination">
+  {% if page > 1 %}<a href="?q={{ q }}&status={{ status }}&breed={{ breed }}&sort={{ sort }}&dir={{ direction }}&page={{ page-1 }}">← Prev</a>{% endif %}
+  <span class="current">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="?q={{ q }}&status={{ status }}&breed={{ breed }}&sort={{ sort }}&dir={{ direction }}&page={{ page+1 }}">Next →</a>{% endif %}
+</div>
+{% else %}<div class="card empty">No animals match these filters. <a href="{{ url_for('cattle_list') }}">Show all</a></div>{% endif %}
+{% endblock %}

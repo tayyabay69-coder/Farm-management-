@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My profile</h1><p>{{ role_labels[user.role] }} · {{ user.email }}</p></div></div>
+<div class="grid grid-2">
+  <div class="card"><h2>Profile settings</h2>
+    <form method="post" action="{{ url_for('profile') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if user.photo %}<img src="{{ url_for('static', filename='uploads/' + user.photo) }}" alt="Profile photo" style="width:96px;height:96px;object-fit:cover;border-radius:50%;margin-bottom:12px">{% endif %}
+      <div class="field"><label for="name">Full name *</label><input id="name" type="text" name="name" required maxlength="80" value="{{ user.name }}"></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" name="phone" maxlength="20" value="{{ user.phone or '' }}"></div>
+      <div class="field"><label for="photo">Profile photo (JPG/PNG/WebP, max 2 MB)</label><input id="photo" type="file" name="photo" accept=".jpg,.jpeg,.png,.webp"></div>
+      <p style="color:var(--muted);font-size:13px">Email: {{ user.email }} · Role: {{ role_labels[user.role] }} · Last login: {{ user.last_login or 'never' }}</p>
+      <button class="btn" type="submit">Save profile</button>
+    </form>
+  </div>
+  <div class="card"><h2>Change password</h2>
+    <form method="post" action="{{ url_for('change_password') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="current_password">Current password *</label><input id="current_password" type="password" name="current_password" required></div>
+      <div class="field"><label for="new_password">New password * (6+ characters)</label><input id="new_password" type="password" name="new_password" required minlength="6"></div>
+      <button class="btn" type="submit">Change password</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

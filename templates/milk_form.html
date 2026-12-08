@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Record milk{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Record daily milk</h1><p>One record per animal per day — morning plus evening yield.</p></div></div>
+<div class="card form-card">
+{% if animals %}
+<form method="post" action="{{ url_for('milk_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="cattle_id">Animal *</label><select id="cattle_id" name="cattle_id" required>{% for a in animals %}<option value="{{ a.id }}">{{ a.tag_id }} — {{ a.name }} ({{ a.breed }})</option>{% endfor %}</select></div>
+  <div class="form-grid">
+    <div class="field"><label for="record_date">Date *</label><input id="record_date" type="date" name="record_date" required value="{{ today }}"></div>
+    <div class="field"><label for="morning_litres">Morning yield (litres) *</label><input id="morning_litres" type="number" name="morning_litres" step="0.1" min="0" max="100" required placeholder="7.5"></div>
+    <div class="field"><label for="evening_litres">Evening yield (litres) *</label><input id="evening_litres" type="number" name="evening_litres" step="0.1" min="0" max="100" required placeholder="6.5"></div>
+  </div>
+  <div class="field"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="2" maxlength="500"></textarea></div>
+  <button class="btn" type="submit">Save milk record</button>
+  <a class="btn ghost" href="{{ url_for('milk_list') }}">Cancel</a>
+</form>
+{% else %}<p class="empty">No animals are currently milking. Register an animal with status "milking" first.</p>{% endif %}
+</div>
+{% endblock %}

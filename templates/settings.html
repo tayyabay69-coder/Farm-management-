@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>System configuration</h1><p>Super Admin only. These values drive prices and labels across the farm.</p></div></div>
+<div class="card form-card">
+<form method="post" action="{{ url_for('settings_page') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="farm_name">Farm name *</label><input id="farm_name" type="text" name="farm_name" required maxlength="100" value="{{ settings.farm_name }}"></div>
+  <div class="field"><label for="farm_location">Farm location</label><input id="farm_location" type="text" name="farm_location" maxlength="150" value="{{ settings.farm_location }}"></div>
+  <div class="form-grid">
+    <div class="field"><label for="milk_price_per_litre">Default milk price per litre (Rs) *</label><input id="milk_price_per_litre" type="number" name="milk_price_per_litre" step="0.01" min="0.01" required value="{{ settings.milk_price_per_litre }}"></div>
+    <div class="field"><label for="currency">Currency</label><input id="currency" type="text" name="currency" maxlength="10" value="{{ settings.currency }}"></div>
+  </div>
+  <button class="btn" type="submit">Save settings</button>
+</form>
+</div>
+{% endblock %}

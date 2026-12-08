@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit ' + animal.tag_id if animal else 'Register animal' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit ' + animal.tag_id + ' — ' + animal.name if animal else 'Register a new animal' }}</h1><p>All fields are validated on the server.</p></div></div>
+<div class="card form-card">
+<form method="post" enctype="multipart/form-data" action="{{ url_for('cattle_edit', cattle_id=animal.id) if animal else url_for('cattle_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    {% if not animal %}<div class="field"><label for="tag_id">Tag / ID *</label><input id="tag_id" type="text" name="tag_id" required maxlength="20" placeholder="DF-013"></div>{% endif %}
+    <div class="field"><label for="name">Name *</label><input id="name" type="text" name="name" required maxlength="60" value="{{ animal.name if animal }}"></div>
+    <div class="field"><label for="breed">Breed *</label><input id="breed" type="text" name="breed" required maxlength="60" list="breeds" value="{{ animal.breed if animal }}"><datalist id="breeds"><option>Sahiwal</option><option>Friesian Cross</option><option>Jersey Cross</option><option>Red Sindhi</option></datalist></div>
+    {% if not animal %}<div class="field"><label for="gender">Gender *</label><select id="gender" name="gender" required><option value="Female">Female</option><option value="Male">Male</option></select></div>{% endif %}
+    <div class="field"><label for="age_years">Age (years) *</label><input id="age_years" type="number" name="age_years" step="0.5" min="0" max="30" required value="{{ animal.age_years if animal }}"></div>
+    <div class="field"><label for="birth_date">Birth date</label><input id="birth_date" type="date" name="birth_date" value="{{ animal.birth_date if animal }}"></div>
+    <div class="field"><label for="status">Status *</label><select id="status" name="status">{% for s in ['milking','dry','calf','sick','sold','deceased'] %}<option value="{{ s }}" {% if animal and animal.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="health_status">Health status *</label><select id="health_status" name="health_status">{% for h in ['Healthy','Under Treatment','Recovering','Critical'] %}<option value="{{ h }}" {% if animal and animal.health_status==h %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="field"><label for="photo">Photo (JPG/PNG/WebP, max 2 MB)</label><input id="photo" type="file" name="photo" accept=".jpg,.jpeg,.png,.webp"></div>
+  <div class="field"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="3" maxlength="1000">{{ animal.notes if animal }}</textarea></div>
+  <button class="btn" type="submit">{{ 'Save changes' if animal else 'Register animal' }}</button>
+  <a class="btn ghost" href="{{ url_for('cattle_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

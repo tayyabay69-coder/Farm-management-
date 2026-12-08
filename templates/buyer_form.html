@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Add buyer{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Add a buyer</h1></div></div>
+<div class="card form-card">
+<form method="post" action="{{ url_for('buyer_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <div class="field"><label for="name">Business / buyer name *</label><input id="name" type="text" name="name" required maxlength="100"></div>
+    <div class="field"><label for="contact_person">Contact person</label><input id="contact_person" type="text" name="contact_person" maxlength="80"></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" name="phone" maxlength="20"></div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" maxlength="100"></div>
+  </div>
+  <div class="field"><label for="address">Address</label><textarea id="address" name="address" rows="2" maxlength="200"></textarea></div>
+  <button class="btn" type="submit">Add buyer</button>
+  <a class="btn ghost" href="{{ url_for('buyers_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

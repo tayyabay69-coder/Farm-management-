@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Good day, {{ user.name.split()[0] }}</h1><p>{{ role_labels[user.role] }} dashboard · {{ today }}</p></div>
+  {% if user.role in ['super_admin','admin','farm_manager'] %}
+  <a class="btn" href="{{ url_for('milk_new') }}">+ Record today's milk</a>
+  {% endif %}
+</div>
+
+{% if low_feed and user.role in ['super_admin','admin','farm_manager'] %}
+  {% for f in low_feed %}
+  <div class="alert red">⚠️ <strong>Low feed stock:</strong> {{ f.name }} — {{ "%.0f"|format(f.stock_kg) }} kg left (reorder at {{ "%.0f"|format(f.reorder_level_kg) }} kg). <a href="{{ url_for('feed_list') }}">Manage feed →</a></div>
+  {% endfor %}
+{% endif %}
+{% if sick and user.role in ['super_admin','admin','farm_manager','veterinarian'] %}
+<div class="alert">🩺 <strong>{{ sick }} animal(s)</strong> need attention (sick or under treatment). <a href="{{ url_for('cattle_list', status='sick') }}">View sick animals →</a></div>
+{% endif %}
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="card stat"><div class="label">Milk today</div><div class="num">{{ "%.1f"|format(milk_today) }} L</div><div class="sub">{{ milking }} animals milking</div></div>
+  <div class="card stat"><div class="label">Milk this month</div><div class="num">{{ "%.0f"|format(milk_month) }} L</div><div class="sub">Since the 1st of the month</div></div>
+  <div class="card stat"><div class="label">Herd size</div><div class="num">{{ herd }}</div><div class="sub">{{ sick }} sick / under treatment</div></div>
+  <div class="card stat"><div class="label">Sales this month</div><div class="num">Rs {{ "%.0f"|format(sales_month) }}</div><div class="sub">Outstanding dues: Rs {{ "%.0f"|format(dues) }}</div></div>
+</div>
+
+{% if user.role == 'buyer' %}
+<div class="card" style="margin-bottom:16px">
+  <h2>My recent purchases</h2>
+  {% if my_sales %}
+  <div class="table-wrap"><table><tr><th>Date</th><th>Litres</th><th>Total</th><th>Paid</th><th>Status</th><th></th></tr>
+  {% for s in my_sales %}<tr><td>{{ s.sale_date }}</td><td>{{ s.litres }} L</td><td>Rs {{ "%.0f"|format(s.total_amount) }}</td><td>Rs {{ "%.0f"|format(s.paid) }}</td><td><span class="pill {% if s.payment_status=='Paid' %}green{% elif s.payment_status=='Partial' %}amber{% else %}red{% endif %}">{{ s.payment_status }}</span></td><td><a href="{{ url_for('sale_detail', sale_id=s.id) }}">View</a></td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="empty">No purchases recorded for your account yet.</p>{% endif %}
+</div>
+{% else %}
+<div class="grid grid-2" style="margin-bottom:16px">
+  <div class="card">
+    <h2>Milk yield — last 14 days</h2>
+    {% if trend %}
+    {% set maxv = trend|map(attribute='t')|max %}
+    <div class="chart-bar">
+      {% for d in trend %}<div class="bar" style="height:{{ (d.t / maxv * 100)|round(0) }}%" title="{{ d.d }}: {{ '%.1f'|format(d.t) }} L"></div>{% endfor %}
+    </div>
+    <div class="chart-labels">{% for d in trend %}<span>{{ d.d[5:] }}</span>{% endfor %}</div>
+    <p style="color:var(--muted);font-size:13px;margin-top:8px">Total over 14 days: {{ "%.1f"|format(trend|sum(attribute='t')) }} L · Peak day: {{ "%.1f"|format(maxv) }} L</p>
+    {% else %}<p class="empty">No milk records yet — <a href="{{ url_for('milk_new') }}">record today's milk</a>.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Yield per animal — last 7 days</h2>
+    {% if per_animal %}
+    <table><tr><th>Animal</th><th>Days recorded</th><th>Total</th><th>Avg / day</th></tr>
+    {% for a in per_animal %}<tr><td><strong>{{ a.tag_id }}</strong> {{ a.name }}</td><td>{{ a.days }}</td><td>{{ "%.1f"|format(a.total) }} L</td><td>{{ "%.1f"|format(a.total / (a.days or 1)) }} L</td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="empty">No milking animals with records this week.</p>{% endif %}
+  </div>
+</div>
+
+<div class="grid grid-3">
+  <div class="card">
+    <h3>🐮 Upcoming calving</h3>
+    {% if upcoming_calving %}{% for b in upcoming_calving %}<div class="feed-item"><span>🐮</span><div><strong>{{ b.tag_id }} {{ b.name }}</strong><br><small>Expected {{ b.expected_calving_date }}</small></div></div>{% endfor %}
+    {% else %}<p class="empty">No calving expected.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>💉 Vaccinations due (30 days)</h3>
+    {% if due_vaccines %}{% for h in due_vaccines %}<div class="feed-item"><span>💉</span><div><strong>{{ h.title }}</strong> — {{ h.tag_id }}<br><small>Due {{ h.next_due_date }}</small></div></div>{% endfor %}
+    {% else %}<p class="empty">Nothing due in the next 30 days.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>📋 Recent activity</h3>
+    {% if recent_activity %}{% for a in recent_activity %}<div class="feed-item"><span>•</span><div><strong>{{ a.action }}</strong> {{ a.details or '' }}<br><small>{{ a.user_email }} · {{ a.created_at }}</small></div></div>{% endfor %}
+    {% else %}<p class="empty">No activity yet.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

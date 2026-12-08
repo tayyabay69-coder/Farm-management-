@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit worker' if worker else 'Add worker' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit ' + worker.name if worker else 'Add a worker' }}</h1></div></div>
+<div class="card form-card">
+<form method="post" action="{{ url_for('worker_edit', worker_id=worker.id) if worker else url_for('worker_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <div class="field"><label for="name">Name *</label><input id="name" type="text" name="name" required maxlength="80" value="{{ worker.name if worker }}"></div>
+    <div class="field"><label for="role_title">Role / title *</label><input id="role_title" type="text" name="role_title" required maxlength="60" value="{{ worker.role_title if worker }}" placeholder="Milker, Feeder, Cleaner…"></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" name="phone" maxlength="20" value="{{ worker.phone if worker }}"></div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" maxlength="100" value="{{ worker.email if worker }}"></div>
+    <div class="field"><label for="shift">Shift</label><select id="shift" name="shift">{% for s in ['Morning','Evening','Night','Full day'] %}<option {% if worker and worker.shift==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="salary">Monthly salary (Rs) *</label><input id="salary" type="number" name="salary" step="0.01" min="0" required value="{{ worker.salary if worker is not none }}"></div>
+    <div class="field"><label for="hire_date">Hire date</label><input id="hire_date" type="date" name="hire_date" value="{{ worker.hire_date if worker }}"></div>
+    <div class="field"><label for="status">Status</label><select id="status" name="status">{% for s in ['Active','On Leave','Left'] %}<option {% if worker and worker.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="field"><label for="duty">Duties</label><textarea id="duty" name="duty" rows="2" maxlength="300">{{ worker.duty if worker }}</textarea></div>
+  <button class="btn" type="submit">{{ 'Save changes' if worker else 'Add worker' }}</button>
+  <a class="btn ghost" href="{{ url_for('workers_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

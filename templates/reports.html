@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports</h1><p>Real data from the live database — export as PDF or CSV.</p></div></div>
+<div class="grid grid-3" style="margin-bottom:16px">
+  <div class="card stat"><div class="label">Milk today</div><div class="num">{{ "%.1f"|format(summary.milk_today) }} L</div></div>
+  <div class="card stat"><div class="label">Milk this month</div><div class="num">{{ "%.0f"|format(summary.milk_month) }} L</div></div>
+  <div class="card stat"><div class="label">Sales this month</div><div class="num">Rs {{ "%.0f"|format(summary.sales_month) }}</div></div>
+  <div class="card stat"><div class="label">Outstanding dues</div><div class="num">Rs {{ "%.0f"|format(summary.dues) }}</div></div>
+  <div class="card stat"><div class="label">Herd size</div><div class="num">{{ summary.herd }}</div></div>
+  <div class="card stat"><div class="label">Health costs this month</div><div class="num">Rs {{ "%.0f"|format(summary.health_cost_month) }}</div></div>
+</div>
+<div class="card">
+  <h2>Download a report</h2>
+  <table>
+    <tr><th>Report</th><th>Contents</th><th>PDF</th><th>CSV</th></tr>
+    <tr><td><strong>Milk Production</strong></td><td>Every milk record, newest first</td><td><a class="btn small" href="{{ url_for('report_pdf', kind='milk') }}">Download PDF</a></td><td><a class="btn small secondary" href="{{ url_for('report_csv', kind='milk') }}">Download CSV</a></td></tr>
+    <tr><td><strong>Milk Sales</strong></td><td>Every sale with buyer, litres and status</td><td><a class="btn small" href="{{ url_for('report_pdf', kind='sales') }}">Download PDF</a></td><td><a class="btn small secondary" href="{{ url_for('report_csv', kind='sales') }}">Download CSV</a></td></tr>
+    <tr><td><strong>Herd Register</strong></td><td>All cattle with breed, age, status, health</td><td><a class="btn small" href="{{ url_for('report_pdf', kind='cattle') }}">Download PDF</a></td><td><a class="btn small secondary" href="{{ url_for('report_csv', kind='cattle') }}">Download CSV</a></td></tr>
+    <tr><td><strong>Health &amp; Vaccination</strong></td><td>Checkups, vaccinations, treatments, costs</td><td><a class="btn small" href="{{ url_for('report_pdf', kind='health') }}">Download PDF</a></td><td><a class="btn small secondary" href="{{ url_for('report_csv', kind='health') }}">Download CSV</a></td></tr>
+    <tr><td><strong>Outstanding Dues</strong></td><td>Unpaid and partly-paid sales per buyer</td><td><a class="btn small" href="{{ url_for('report_pdf', kind='dues') }}">Download PDF</a></td><td><a class="btn small secondary" href="{{ url_for('report_csv', kind='dues') }}">Download CSV</a></td></tr>
+  </table>
+</div>
+{% endblock %}
